@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Tracker">
+<link rel="manifest" href="manifest.json">
+<title>Gym Tracker v19</title>
+<style>
+:root{
+  --bg:#080a0f;--surface:#11151d;--surface2:#171d27;--surface3:#202836;
+  --text:#f7f8fb;--muted:#8e99a8;--line:#293241;--accent:#8b5cf6;--accent2:#a78bfa;
+  --green:#22c55e;--red:#ef4444;--gold:#f5c451;--shadow:0 20px 60px #0008;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:
+ radial-gradient(circle at 15% -10%,#382064 0,transparent 35%),
+ radial-gradient(circle at 100% 10%,#14254b 0,transparent 30%),var(--bg);
+ color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+button:active{transform:scale(.98)}
+.app{width:min(760px,100%);margin:auto;min-height:100vh;padding-bottom:105px}
+header{height:78px;padding:17px 18px 12px;position:sticky;top:0;z-index:70;background:linear-gradient(var(--bg) 72%,transparent);backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px}
+.menu-toggle{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:#121720;color:var(--text);font-size:22px;display:grid;place-items:center;flex:0 0 auto}
+.menu-toggle:hover{background:var(--surface3)}
+.brand{font-size:25px;font-weight:850;letter-spacing:-.6px}.sub{font-size:13px;color:var(--muted);margin-top:3px}
+.tabs{position:fixed;left:0;top:0;bottom:0;width:278px;z-index:100;background:linear-gradient(180deg,#10141d,#0b0e14);border-right:1px solid var(--line);box-shadow:18px 0 50px #0008;padding:18px 12px 105px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;transform:translateX(0);transition:transform .22s ease}
+.tabs.closed{transform:translateX(-100%)}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:0 5px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.menu-title{font-weight:850;font-size:18px}.menu-close{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#121720;color:var(--text);font-size:21px}
+.menu-section{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);padding:13px 10px 5px}
+.tab{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);padding:12px 13px;border-radius:12px;white-space:nowrap;font-weight:650}
+.tab:hover{background:#ffffff08;color:var(--text)}
+.tab.active{background:linear-gradient(135deg,#8b5cf626,#6d28d922);border-color:#8b5cf655;color:white;box-shadow:none}
+.menu-scrim{position:fixed;inset:0;background:#0009;z-index:90;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.menu-scrim.show{opacity:1;pointer-events:auto}
+body.menu-open .menu-scrim{display:block}
+@media (min-width:900px){main{padding:0 16px 0 306px}.app{width:min(1066px,100%)}header{padding-left:306px}}
+@media (max-width:899px){.tabs{width:min(278px,86vw)}}
+main{padding:0 16px}
+.screen{display:none}.screen.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero,.card{background:linear-gradient(145deg,#161b25,#0f131a);border:1px solid #ffffff10;border-radius:24px;box-shadow:0 12px 35px #0003}
+.hero{padding:20px;margin:4px 0 16px}.hero h1{margin:0 0 5px;font-size:25px;letter-spacing:-.5px}.hero p{margin:0;color:#aeb7c4;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}.stat{background:#ffffff08;border:1px solid #ffffff0c;border-radius:15px;padding:11px}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.exercise{background:linear-gradient(150deg,#141a23,#0f131a);border:1px solid var(--line);border-radius:21px;padding:15px;margin-bottom:13px;box-shadow:0 10px 30px #0002}
+.ex-head{display:flex;justify-content:space-between;gap:12px}.ex-name{font-weight:800;font-size:17px;letter-spacing:-.2px}.range{color:var(--muted);font-size:12px;margin-top:4px}.last{font-size:11px;color:var(--muted);text-align:right}
+.sets{margin-top:13px}.set{display:grid;grid-template-columns:32px 1fr 1fr 44px;gap:7px;align-items:center;margin:7px 0}
+.setno{color:var(--muted);font-size:12px;text-align:center}.field{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 9px;outline:none}
+.field:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #8b5cf622}.done{height:41px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--muted);font-size:17px}.done.checked{background:var(--green);border-color:var(--green);color:#041008}
+.addset,.finish,.smallbtn{border:1px solid var(--line);border-radius:12px;padding:11px;background:#202833;color:#dce3ec}
+.addset{width:100%;margin-top:8px}.finish{width:100%;background:linear-gradient(135deg,var(--accent),#6d28d9);border:0;color:white;font-weight:800;padding:14px;box-shadow:0 10px 30px #7c3aed33}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#080a0fe8;border-top:1px solid var(--line);backdrop-filter:blur(18px);padding:10px;z-index:30}.bottom button{display:block;max-width:728px;margin:auto}
+@media(min-width:800px){.bottom{left:calc(50% - 380px);right:calc(50% - 380px);border-radius:20px 20px 0 0}}
+.history-item,.editor-day,.calendar-card,.settings-card{background:linear-gradient(145deg,#141a23,#0e1218);border:1px solid var(--line);border-radius:19px;padding:15px;margin-bottom:11px}.history-item b{font-size:15px}.history-item small{color:var(--muted)}.pr{color:var(--gold);font-size:12px;margin-top:6px}.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.editor-title{display:flex;gap:8px;margin-bottom:10px}.editor-title input{flex:1}.editor-ex{display:grid;grid-template-columns:1fr 65px 82px 38px;gap:7px;margin:8px 0}.editor-ex input{min-width:0}.editor-actions{display:flex;gap:8px;margin-top:10px}.editor-actions button{flex:1}.danger{color:#fecaca;border-color:#7f1d1d}
+.image-wrap{position:relative;margin:12px 0;border-radius:16px;overflow:hidden;background:#0b0f15;border:1px solid var(--line)}
+.exercise-image{display:block;width:100%;height:210px;object-fit:cover}.empty-image{height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted);cursor:pointer;border:2px dashed #394352}.empty-image .plus{font-size:40px;color:var(--accent2);line-height:1}.empty-image span{font-weight:800;color:#e4e8ef}.empty-image small{font-size:11px}
+.remove-image{position:absolute;right:8px;bottom:8px;background:#0b0f15dd;color:#fff;border:1px solid #ffffff22;border-radius:9px;padding:7px 9px}.editor-image{margin:9px 0 13px}
+.editor-image img{width:100%;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}.upload-row{display:flex;gap:7px;margin-top:7px}.upload-row button{flex:1}
+.install-banner{background:linear-gradient(135deg,#19132b,#11151d);border:1px solid #4c2d78;border-radius:17px;padding:13px;margin:8px 0 14px;display:none}.install-banner b{display:block;margin-bottom:3px}.install-banner button{margin-top:8px;border:0;background:var(--accent);color:white;border-radius:10px;padding:9px 12px}
+.timer-overlay{position:fixed;inset:0;background:#03050bd9;backdrop-filter:blur(18px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}.timer-overlay.show{display:flex}
+.timer-card{width:min(430px,100%);text-align:center;background:linear-gradient(160deg,#1a2030,#0d1118);border:1px solid #ffffff18;border-radius:32px;padding:25px;box-shadow:var(--shadow);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.timer-label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:2px}.timer-display{font-size:88px;line-height:1;font-weight:850;letter-spacing:-5px;margin:24px 0 22px;font-variant-numeric:tabular-nums}
+.timer-controls{display:flex;gap:8px;justify-content:center}.timer-controls .field{width:105px;text-align:center}.timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.timer-actions button{padding:13px;border-radius:13px;border:1px solid var(--line);background:#202833;color:white;font-weight:750}.timer-actions .primary{background:var(--accent);border-color:var(--accent)}
+.timer-ring{width:220px;height:220px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--progress,0%),#283140 0);position:relative}.timer-ring:after{content:"";position:absolute;inset:9px;border-radius:50%;background:#10151e}.timer-ring .timer-display{position:relative;z-index:1;margin:0;font-size:57px;letter-spacing:-3px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.calendar-head h2{margin:0;font-size:19px}.month-nav{display:flex;gap:7px}.month-nav button{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#202833;color:white}
+.week,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.week div{text-align:center;color:var(--muted);font-size:10px;padding:4px}.day{min-height:66px;border:1px solid #ffffff08;border-radius:11px;background:#0d1219;padding:6px;position:relative;cursor:pointer}.day.muted{opacity:.35}.day.today{border-color:var(--accent2);box-shadow:inset 0 0 0 1px #8b5cf633}.day.selected{background:#25173e;border-color:var(--accent)}.daynum{font-size:12px;font-weight:750}.day-name{display:block;margin-top:7px;font-size:9px;color:#c9b7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day-dot{width:6px;height:6px;border-radius:50%;background:var(--green);position:absolute;right:6px;top:7px}
+.schedule-form{margin-top:13px;border-top:1px solid var(--line);padding-top:13px}.schedule-form h3{margin:0 0 9px;font-size:14px}.form-grid{display:grid;grid-template-columns:1fr 120px;gap:8px}.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding:10px;background:#ffffff06;border-radius:12px}.toggle-row input{width:20px;height:20px;accent-color:var(--accent)}
+.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+@media(max-width:500px){main{padding:0 13px}.exercise-image,.empty-image{height:180px}.editor-ex{grid-template-columns:1fr 57px 74px 36px}.timer-display{font-size:76px}.timer-ring{width:200px;height:200px}}
+
+.weight-form{background:linear-gradient(145deg,#141a23,#0e1218);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:13px}
+.weight-form h3{margin:0 0 10px;font-size:15px}
+.weight-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.weight-actions{display:flex;gap:8px;margin-top:9px}.weight-actions button{flex:1}
+.weight-list{display:flex;flex-direction:column;gap:9px}
+.weight-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#ffffff06;border:1px solid var(--line);border-radius:15px;padding:12px}
+.weight-row b{font-size:16px}.weight-row small{display:block;color:var(--muted);margin-top:2px}.weight-delta{font-size:12px;color:var(--muted)}.weight-delta.up{color:#fca5a5}.weight-delta.down{color:#86efac}
+
+.unit-bar{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:9px 11px;background:#ffffff06;border:1px solid #ffffff0c;border-radius:13px;font-size:12px;color:var(--muted)}
+.unit-select{width:90px;padding:7px 9px}
+.number-wrap{position:relative}.number-wrap .field{padding-right:40px}.unit-suffix{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;font-weight:750;pointer-events:none}
+
+.weight-cover{position:relative;margin:-20px -20px 17px;border-radius:22px 22px 0 0;overflow:hidden;background:#0b0f15}
+.weight-cover img{display:block;width:100%;height:190px;object-fit:cover}
+.weight-cover-empty{height:145px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;background:linear-gradient(135deg,#171321,#0d1219)}
+.weight-cover-label{position:absolute;left:12px;bottom:12px;background:#080a0dcc;border:1px solid #ffffff18;border-radius:10px;padding:7px 10px;font-size:11px}
+.weight-page-edit{display:grid;gap:8px;margin-bottom:13px}
+.weight-page-edit .field{width:100%}
+.timer-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.timer-actions button{min-height:48px;cursor:pointer}.timer-close{position:relative;z-index:20}.alarm-stop{background:#b91c1c!important;border-color:#ef4444!important;color:#fff!important}
+
+.weight-simple-card{background:linear-gradient(145deg,#151b25,#0d1219);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.weight-simple-card h2{margin:0;font-size:22px}.weight-simple-card p{margin:5px 0 14px;color:var(--muted);font-size:13px}
+.weight-add-image{display:flex;min-height:170px;border:1.5px dashed #ffffff25;border-radius:18px;align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;background:#ffffff04;overflow:hidden;position:relative}
+.weight-add-image .big-plus{font-size:48px;line-height:42px;font-weight:300;color:var(--muted)}.weight-add-image b{font-size:14px}.weight-add-image small{color:var(--muted)}
+.weight-add-image.has-image{border-style:solid;cursor:default}.weight-add-image img{width:100%;height:100%;min-height:170px;object-fit:cover}.image-remove{position:absolute;right:9px;top:9px;border:0;border-radius:50%;width:34px;height:34px;background:#000b;color:#fff;font-size:22px;cursor:pointer}
+.weight-input-row{display:grid;grid-template-columns:1fr 58px;gap:9px;margin-top:12px}.weight-big-input{font-size:18px;height:54px}.add-weight-btn{border:1px solid #ffffff1a;border-radius:15px;font-size:32px;font-weight:300;cursor:pointer}
+.add-hint,.done-label{text-align:center;color:var(--muted);font-size:12px;margin-top:9px}.done-label{color:#86efac;font-weight:700}
+
+.weight-entry-list{display:grid;gap:12px;margin-top:14px}
+.weight-entry-card{background:linear-gradient(145deg,#151b25,#0d1219);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.weight-entry-image{height:210px;background:#ffffff05;display:flex;align-items:center;justify-content:center}
+.weight-entry-image img{width:100%;height:100%;object-fit:cover}.empty-entry{color:var(--muted);font-size:12px}
+.weight-entry-info{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+.weight-entry-info b{display:block;font-size:18px}.weight-entry-info small{display:block;color:var(--muted);margin-top:3px}
+.new-weight-preview{width:100%;height:100%;min-height:170px;object-fit:cover}
+.preview-change{position:absolute;bottom:10px;left:10px;background:#000b;color:#fff;padding:6px 9px;border-radius:9px;font-size:11px}
+.weight-add-image.has-image{border-style:solid;position:relative}
+
+.weight-progress-list{display:grid;gap:14px;margin-top:14px}
+.weight-progress-entry{background:linear-gradient(145deg,#151b25,#0d1219);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.weight-progress-label{padding:11px 14px;font-size:12px;font-weight:800;color:var(--muted);border-bottom:1px solid #ffffff08}
+.weight-progress-photo{height:230px;background:#ffffff05;display:flex;align-items:center;justify-content:center}
+.weight-progress-photo img{width:100%;height:100%;object-fit:cover}.no-photo{color:var(--muted);font-size:12px}
+.weight-progress-bottom{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}
+.weight-progress-bottom strong{font-size:20px}
+.next-weight-entry{border-style:dashed;padding-bottom:14px}
+.next-weight-entry .weight-progress-label{text-align:center;font-size:14px;color:var(--text)}
+.next-weight-entry .weight-add-image{margin:14px;height:170px}
+.new-weight-preview{width:100%;height:100%;min-height:170px;object-fit:cover}
+.preview-change{position:absolute;bottom:10px;left:10px;background:#000b;color:#fff;padding:6px 9px;border-radius:9px;font-size:11px}
+.weight-add-image.has-image{border-style:solid;position:relative}
+</style>
+
+<style id="portrait-image-fix">
+/* Portrait workout/exercise images */
+img[src*="exercise"], img.exercise-image, .exercise-image img,
+.exercise-card img, .workout-image img, .workout-card img {
+  width: 180px !important;
+  max-width: 100% !important;
+  height: 240px !important;
+  object-fit: cover !important;
+  aspect-ratio: 3 / 4 !important;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 12px;
+}
+/* Keep generic app images from becoming oversized */
+.exercise-card, .workout-card {
+  overflow: hidden;
+}
+</style>
+
+<style id="timer-button-center-fix">
+.timer-actions{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  gap:10px !important;
+  width:100% !important;
+  margin:16px auto 0 !important;
+}
+.timer-actions button{
+  margin:0 !important;
+  float:none !important;
+}
+</style>
+
+<style id="portrait-no-bars-fix">
+/* Remove the wide black image frame around portrait workout images */
+.exercise-card,
+.workout-card,
+.exercise-image-container,
+.workout-image-container,
+.image-container {
+  min-height:0 !important;
+}
+
+.exercise-card img,
+.workout-card img,
+.exercise-image,
+.workout-image {
+  display:block !important;
+  width:180px !important;
+  height:240px !important;
+  max-width:100% !important;
+  object-fit:cover !important;
+  margin:0 auto !important;
+}
+
+/* If the card itself is being used as the image frame, don't stretch it */
+.exercise-card:has(img),
+.workout-card:has(img) {
+  height:auto !important;
+}
+
+/* Common wrappers that were creating the black bars */
+.exercise-card .image-wrap,
+.workout-card .image-wrap,
+.exercise-card .image-container,
+.workout-card .image-container {
+  width:fit-content !important;
+  max-width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  overflow:hidden !important;
+}
+</style>
+
+<style id="true-portrait-image-fix">
+/* The black bars were the full-width .image-wrap, not the photo itself. */
+.image-wrap{
+  width:180px !important;
+  height:240px !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  margin:12px auto !important;
+  padding:0 !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:12px !important;
+  overflow:hidden !important;
+  display:block !important;
+}
+
+.image-wrap .exercise-image,
+.image-wrap img.exercise-image{
+  width:180px !important;
+  height:240px !important;
+  max-width:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  display:block !important;
+  object-fit:cover !important;
+  border:0 !important;
+  border-radius:12px !important;
+  background:transparent !important;
+}
+
+/* Prevent the parent workout card from creating another image-sized bar. */
+.image-wrap + .exercise-title,
+.image-wrap + .exercise-header{
+  margin-top:12px !important;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><button class="menu-toggle" id="menuToggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="true">☰</button><div><div class="brand">🏋️ Gym Tracker</div><div class="sub">Train smarter. Track everything.</div></div></header>
+<div class="install-banner" id="installBanner"><b>📱 Install Gym Tracker</b><span>Add it to your home screen for the full app experience.</span><br><button onclick="installApp()">Install App</button></div>
+<div class="menu-scrim" id="menuScrim" onclick="closeMenu()"></div>
+<nav class="tabs" id="tabs" aria-label="Gym Tracker menu"></nav>
+<main>
+<section id="workoutScreen" class="screen active"><div id="workout"></div></section>
+<section id="historyScreen" class="screen"><div class="hero"><h1>📈 History</h1><p>Your completed workouts and progress.</p></div><div id="history"></div></section>
+<section id="weightScreen" class="screen"><div class="hero"><h1>⚖️ Body Weight</h1><p>Log your body weight once a week and watch your trend.</p><div class="stats"><div class="stat"><b id="currentWeightStat">—</b><span>latest (${weightUnit})</span></div><div class="stat"><b id="weightChangeStat">—</b><span>change (${weightUnit})</span></div><div class="stat"><b id="weightEntriesStat">0</b><span>weeks logged</span></div></div></div><div id="weight"></div></section>
+<section id="calendarScreen" class="screen"><div class="hero"><h1>🗓️ Calendar</h1><p>Build your own workout schedule and reminders.</p></div><div id="calendar"></div></section>
+<section id="editorScreen" class="screen"><div class="hero"><h1>✏️ Edit Workouts</h1><p>Customize exercises, sets, reps, names, and exercise photos.</p></div><div id="editor"></div></section>
+</main>
+</div>
+<div class="bottom"><button class="finish" id="finishBtn" onclick="finishWorkout()">Finish Workout</button></div>
+
+<div class="timer-overlay" id="timerOverlay" onclick="if(event.target===this)stopTimer()">
+  <div class="timer-card">
+    <div class="timer-label">Rest Timer</div>
+    <div class="timer-ring" id="timerRing"><div class="timer-display" id="time">01:30</div></div>
+    <div class="timer-controls">
+      <input class="field" id="timerMinutes" type="number" min="0" max="59" value="1" aria-label="Minutes">
+      <input class="field" id="timerSeconds" type="number" min="0" max="59" value="30" aria-label="Seconds">
+    </div>
+    <div class="timer-actions">
+      <button id="timerToggle" onclick="toggleTimer()">Start</button>
+      <button onclick="resetTimer()">Reset</button>
+      <button type="button" class="timer-close" onclick="stopTimer();return false;">Close</button></div>
+  </div>
+</div>
+
+<script>
+const defaultWorkouts={
+"Upper A":[["Bench Press",3,"5–8"],["Lat Pulldown",3,"6–10"],["Incline Dumbbell Press",3,"8–12"],["Seated Cable Row",3,"8–12"],["Lateral Raise",3,"12–20"],["Triceps Pushdown",2,"10–15"],["Incline Dumbbell Curl",2,"8–12"]],
+"Lower A":[["Squat",3,"5–8"],["Romanian Deadlift",3,"6–10"],["Leg Press",3,"8–12"],["Leg Curl",3,"10–15"],["Leg Extension",2,"10–15"],["Calf Raise",3,"10–15"],["Cable Crunch",3,"10–15"]],
+"Upper B":[["Incline Bench Press",3,"6–10"],["Chest-Supported Row",3,"8–12"],["Shoulder Press / Machine Shoulder Press",3,"6–10"],["Lat Pulldown",3,"8–12"],["Chest Fly Machine",2,"10–15"],["Lateral Raise / Cable Lateral Raise",3,"12–20"],["Preacher Curl",2,"8–12"],["Cable Overhead Triceps Extension",2,"10–15"]],
+"Lower B":[["Hack Squat",3,"6–10"],["Romanian Deadlift",3,"8–12"],["Bulgarian Split Squat",2,"8–12"],["Leg Curl",3,"10–15"],["Leg Extension",2,"10–15"],["Calf Raise",3,"10–15"],["Hanging/Knee Raise",3,"10–15"]]
+};
+let workouts=JSON.parse(localStorage.getItem("gt_workouts")||"null")||JSON.parse(JSON.stringify(defaultWorkouts));
+let order=JSON.parse(localStorage.getItem("gt_order")||"null")||Object.keys(workouts);
+let current=localStorage.getItem("gt_current")||order[0];
+let state=JSON.parse(localStorage.getItem("gt_state")||"{}");
+let history=JSON.parse(localStorage.getItem("gt_history")||"[]");
+let exerciseImages=JSON.parse(localStorage.getItem("gt_images")||"{}");
+let schedule=JSON.parse(localStorage.getItem("gt_schedule")||"{}");
+let bodyWeights=JSON.parse(localStorage.getItem("gt_body_weights")||"[]");
+let weightPage=JSON.parse(localStorage.getItem("gt_weight_page")||"null")||{title:"Body Weight",subtitle:"Track your weekly progress.",image:""};
+let weightUnit=localStorage.getItem("gt_weight_unit")||"kg";
+let reminderEnabled=localStorage.getItem("gt_reminders")==="1";
+let reminderTime=localStorage.getItem("gt_reminder_time")||"08:00";
+let calendarCursor=new Date();calendarCursor.setDate(1);
+let selectedDate=localStorage.getItem("gt_selected_date")||dateKey(new Date());
+let timerId=null,seconds=90,totalTimer=90,running=false,audioCtx=null,alarmInterval=null,alarmActive=false;
+
+function save(){
+ localStorage.setItem("gt_state",JSON.stringify(state));localStorage.setItem("gt_history",JSON.stringify(history));
+ localStorage.setItem("gt_current",current);localStorage.setItem("gt_workouts",JSON.stringify(workouts));
+ localStorage.setItem("gt_order",JSON.stringify(order));localStorage.setItem("gt_images",JSON.stringify(exerciseImages));
+ localStorage.setItem("gt_schedule",JSON.stringify(schedule));localStorage.setItem("gt_reminders",reminderEnabled?"1":"0");
+ localStorage.setItem("gt_reminder_time",reminderTime);localStorage.setItem("gt_body_weights",JSON.stringify(bodyWeights));localStorage.setItem("gt_weight_unit",weightUnit);localStorage.setItem("gt_weight_page",JSON.stringify(weightPage));localStorage.setItem("gt_selected_date",selectedDate);
+}
+function dateKey(d){const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`}
+function prettyDate(k){return new Date(k+"T12:00:00").toLocaleDateString([], {weekday:"short",month:"short",day:"numeric",year:"numeric"})}
+function esc(s){return String(s).replaceAll("\\","\\\\").replaceAll("'","\\'")}
+function attr(s){return String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
+function key(ex,i){return current+"|"+ex+"|"+i}
+function renderTabs(){
+ const workoutButtons=order.map(x=>`<button class="tab ${x===current && document.getElementById("workoutScreen")?.classList.contains("active")?'active':''}" onclick="selectWorkout('${esc(x)}')">${attr(x)}</button>`).join("");
+ const tools=[
+  `<button class="tab ${document.getElementById("historyScreen")?.classList.contains("active")?'active':''}" onclick="showHistory()">📈 History</button>`,
+  `<button class="tab ${document.getElementById("weightScreen")?.classList.contains("active")?'active':''}" onclick="showWeight()">⚖️ Body Weight</button>`,
+  `<button class="tab ${document.getElementById("calendarScreen")?.classList.contains("active")?'active':''}" onclick="showCalendar()">🗓️ Calendar</button>`,
+  `<button class="tab ${document.getElementById("editorScreen")?.classList.contains("active")?'active':''}" onclick="showEditor()">✏️ Edit Workouts</button>`
+ ].join("");
+ document.getElementById("tabs").innerHTML=`<div class="menu-head"><div class="menu-title">Menu</div><button class="menu-close" onclick="closeMenu()" aria-label="Close menu">×</button></div><div class="menu-section">WORKOUTS</div>${workoutButtons}<div class="menu-section">TRACK & MANAGE</div>${tools}`;
+}
+function openMenu(){
+ document.getElementById("tabs").classList.remove("closed");
+ document.getElementById("menuScrim").classList.add("show");
+ document.body.classList.add("menu-open");
+ const b=document.getElementById("menuToggle");if(b){b.setAttribute("aria-expanded","true");b.setAttribute("aria-label","Close menu")}
+}
+function closeMenu(){
+ document.getElementById("tabs").classList.add("closed");
+ document.getElementById("menuScrim").classList.remove("show");
+ document.body.classList.remove("menu-open");
+ const b=document.getElementById("menuToggle");if(b){b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","Open menu")}
+}
+function toggleMenu(){document.getElementById("tabs").classList.contains("closed")?openMenu():closeMenu()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+
+function activate(id,finish=false){
+ ["workoutScreen","historyScreen","weightScreen","calendarScreen","editorScreen"].forEach(x=>document.getElementById(x).classList.toggle("active",x===id));
+ document.getElementById("finishBtn").style.display=finish?"block":"none";
+}
+function selectWorkout(x){current=x;save();activate("workoutScreen",true);renderTabs();renderWorkout();closeMenu()}
+function showHistory(){activate("historyScreen");renderTabs();renderHistory();closeMenu()}
+function showWeight(){activate("weightScreen");renderTabs();try{renderWeight()}catch(err){console.error(err);document.getElementById("weight").innerHTML=`<div class="empty">Weight page could not load. Please refresh the app.</div>`}closeMenu()}
+function showCalendar(){activate("calendarScreen");renderTabs();renderCalendar();closeMenu()}
+function showEditor(){activate("editorScreen");renderTabs();renderEditor();closeMenu()}
+
+function imgFor(ex){return exerciseImages[ex]||""}
+function saveImages(){localStorage.setItem("gt_images",JSON.stringify(exerciseImages))}
+function uploadExerciseImage(ex,file){
+ if(!file)return;
+ const reader=new FileReader();reader.onload=()=>{exerciseImages[ex]=reader.result;saveImages();renderWorkout();renderEditor()};reader.readAsDataURL(file);
+}
+function removeExerciseImage(ex){delete exerciseImages[ex];saveImages();renderWorkout();renderEditor()}
+function imageHtml(ex){
+ const url=imgFor(ex);
+ if(!url)return "";
+ return `<div class="image-wrap"><img class="exercise-image" src="${url.replaceAll('"','&quot;')}" alt="${attr(ex)}" onerror="this.parentElement.style.display='none'"></div>`;
+}
+function editorImageHtml(ex){
+ const url=imgFor(ex),id="editor_upload_"+cssId(ex);
+ return `<div class="editor-image"><div class="upload-row">
+ <input id="${id}" type="file" accept="image/*" hidden onchange="uploadExerciseImage('${esc(ex)}',this.files[0])">
+ <button class="smallbtn" onclick="document.getElementById('${id}').click()">📷 ${url?'Change Photo':'Add Photo'}</button>
+ ${url?`<button class="smallbtn danger" onclick="removeExerciseImage('${esc(ex)}')">Remove Photo</button>`:""}
+ </div>${url?`<img src="${url.replaceAll('"','&quot;')}" alt="${attr(ex)}">`:""}</div>`;
+}
+function cssId(s){return String(s).replace(/[^a-z0-9]/gi,"_")}
+
+function renderWorkout(){
+ const exs=workouts[current]||[];let total=exs.reduce((a,e)=>a+Number(e[1]),0),completed=0,vol=0;
+ exs.forEach(e=>{for(let i=0;i<e[1];i++){let s=state[key(e[0],i)];if(s?.done)completed++;if(s?.weight&&s?.reps)vol+=Number(s.weight)*Number(s.reps)}});
+ const scheduled=schedule[dateKey(new Date())]||"";
+ let h=`<div class="hero"><h1>${attr(current)}</h1><p>${scheduled===current?"Today's scheduled workout • ":""}${total} planned sets</p><div class="unit-bar"><span>Weight unit</span><select class="field unit-select" onchange="setWeightUnit(this.value)"><option value="kg" ${weightUnit==="kg"?"selected":""}>kg</option><option value="lbs" ${weightUnit==="lbs"?"selected":""}>lbs</option></select></div><div class="stats"><div class="stat"><b>${completed}/${total}</b><span>sets done</span></div><div class="stat"><b>${vol.toFixed(0)}</b><span>volume (${weightUnit})</span></div><div class="stat"><b>${Math.round(completed/total*100)||0}%</b><span>complete</span></div></div></div>`;
+ if(!exs.length)h+=`<div class="empty">No exercises yet. Open Edit to add your first exercise.</div>`;
+ h+=exs.map(e=>{
+  let last=getLast(e[0]),sets="";
+  for(let i=0;i<e[1];i++){let s=state[key(e[0],i)]||{};sets+=`<div class="set"><div class="setno">${i+1}</div><div class="number-wrap"><input class="field" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Weight" value="${s.weight??""}" onchange="updateSet('${esc(e[0])}',${i},'weight',this.value)"><span class="unit-suffix">${weightUnit}</span></div><div class="number-wrap"><input class="field" type="number" min="0" step="1" inputmode="numeric" placeholder="Reps" value="${s.reps??""}" onchange="updateSet('${esc(e[0])}',${i},'reps',this.value)"><span class="unit-suffix">reps</span></div><button class="done ${s.done?'checked':''}" onclick="toggleDone('${esc(e[0])}',${i})">${s.done?'✓':'○'}</button></div>`}
+  return `<div class="exercise">${imageHtml(e[0])}<div class="ex-head"><div><div class="ex-name">${attr(e[0])}</div><div class="range">${e[1]} sets • ${attr(e[2])} reps</div></div><div class="last">${last?`Last: ${attr(last)}`:"No previous data"}</div></div><div class="sets">${sets}</div><button class="addset" onclick="startTimer()">⏱ Start Rest Timer</button></div>`;
+ }).join("");
+ document.getElementById("workout").innerHTML=h;
+}
+function updateSet(ex,i,field,value){let k=key(ex,i);state[k]=state[k]||{};state[k][field]=value;save();renderWorkout()}
+function toggleDone(ex,i){let k=key(ex,i);state[k]=state[k]||{};state[k].done=!state[k].done;save();if(state[k].done)startTimer();renderWorkout()}
+function getLast(ex){for(let w of history){let f=w.exercises?.find(x=>x.name===ex);if(f&&f.sets.length)return f.sets.map(s=>`${s.weight||0}${weightUnit}×${s.reps||0}`).join(", ")}return ""}
+function finishWorkout(){
+ let exdata=workouts[current].map(e=>{let sets=[];for(let i=0;i<e[1];i++){let s=state[key(e[0],i)];if(s&&(s.weight||s.reps||s.done))sets.push({weight:Number(s.weight)||0,reps:Number(s.reps)||0,done:!!s.done})}return{name:e[0],sets}}).filter(x=>x.sets.length);
+ if(!exdata.length){alert("Log at least one set first.");return}
+ history.unshift({workout:current,date:new Date().toISOString(),exercises:exdata});
+ Object.keys(state).filter(k=>k.startsWith(current+"|")).forEach(k=>delete state[k]);save();stopTimer();alert("Workout saved! 💪");renderWorkout();
+}
+function renderHistory(){
+ if(!history.length){document.getElementById("history").innerHTML='<div class="empty">No completed workouts yet.<br>Finish your first workout and it will appear here.</div>';return}
+ document.getElementById("history").innerHTML=history.map(w=>{let date=new Date(w.date).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}),total=0;w.exercises.forEach(e=>e.sets.forEach(s=>total+=s.weight*s.reps));return `<div class="history-item"><b>${attr(w.workout)}</b><br><small>${date} • ${w.exercises.length} exercises • ${total.toFixed(0)} ${weightUnit} volume</small><div class="pr">${w.exercises.map(e=>`${attr(e.name)}: ${e.sets.map(s=>`${s.weight}${weightUnit}×${s.reps}`).join(" · ")}`).join("<br>")}</div></div>`}).join("");
+}
+
+/* Large centered, adjustable timer + sound */
+
+function initTimerAudio(){
+ try{
+   const C=window.AudioContext||window.webkitAudioContext;
+   if(!C)return false;
+   if(!audioCtx)audioCtx=new C();
+   if(audioCtx.state==="suspended")audioCtx.resume();
+   return true;
+ }catch(e){return false}
+}
+
+function strongBeep(freq,duration,delay,volume){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime+delay;
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+ osc.type="square";
+ osc.frequency.setValueAtTime(freq,now);
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.exponentialRampToValueAtTime(volume,now+.02);
+ gain.gain.setValueAtTime(volume,now+Math.max(.05,duration-.10));
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(audioCtx.destination);
+ osc.start(now);osc.stop(now+duration+.05);
+}
+
+function playTimerAlarm(){
+ if(!initTimerAudio())return;
+ // Loud, repeating three-note alarm.
+ strongBeep(880,.65,0,1.0);
+ strongBeep(1175,.65,.22,1.0);
+ strongBeep(1568,.85,.44,1.0);
+ try{navigator.vibrate?.([500,120,500,120,800])}catch(e){}
+}
+
+function startPersistentAlarm(){
+ stopPersistentAlarm();
+ alarmActive=true;
+ const label=document.querySelector(".timer-label");
+ if(label)label.textContent="⏰ TIME'S UP — TAP CLOSE";
+ playTimerAlarm();
+ alarmInterval=setInterval(()=>{if(alarmActive)playTimerAlarm()},1600);
+}
+
+function stopPersistentAlarm(){
+ alarmActive=false;
+ if(alarmInterval){clearInterval(alarmInterval);alarmInterval=null}
+ const label=document.querySelector(".timer-label");
+ if(label)label.textContent="Rest Timer";
+}
+
+function readTimerInputs(){
+ const minEl=document.getElementById("timerMinutes");
+ const secEl=document.getElementById("timerSeconds");
+ let m=Number(minEl?.value);
+ let s=Number(secEl?.value);
+ if(!Number.isFinite(m))m=0;
+ if(!Number.isFinite(s))s=0;
+ m=Math.max(0,Math.min(59,Math.floor(m)));
+ s=Math.max(0,Math.min(59,Math.floor(s)));
+ if(minEl)minEl.value=m;
+ if(secEl)secEl.value=s;
+ return {m,s,total:Math.max(1,m*60+s)};
+}
+
+function saveTimerInputs(){
+ const x=readTimerInputs();
+ localStorage.setItem("gt_timer_minutes",String(x.m));
+ localStorage.setItem("gt_timer_seconds",String(x.s));
+ return x;
+}
+
+/* Opens the timer. It does NOT start it. */
+function startTimer(){
+ initTimerAudio();
+ stopPersistentAlarm();
+
+ const overlay=document.getElementById("timerOverlay");
+ if(overlay)overlay.classList.add("show");
+
+ // Load saved duration only when the timer is first opened, while
+ // preserving any duration the user has already typed.
+ const minEl=document.getElementById("timerMinutes");
+ const secEl=document.getElementById("timerSeconds");
+
+ if(minEl && secEl && !minEl.dataset.initialized){
+   const savedM=Number(localStorage.getItem("gt_timer_minutes"));
+   const savedS=Number(localStorage.getItem("gt_timer_seconds"));
+   if(Number.isFinite(savedM))minEl.value=Math.max(0,Math.min(59,Math.floor(savedM)));
+   if(Number.isFinite(savedS))secEl.value=Math.max(0,Math.min(59,Math.floor(savedS)));
+   minEl.dataset.initialized="1";
+   secEl.dataset.initialized="1";
+ }
+
+ const x=readTimerInputs();
+ seconds=x.total;
+ totalTimer=x.total;
+ running=false;
+ clearInterval(timerId);timerId=null;
+ updateTimer();
+
+ const b=document.getElementById("timerToggle");
+ if(b)b.textContent="Start";
+}
+
+/* Start button is START ONLY. It never becomes Stop. */
+function toggleTimer(){
+ if(running)return;
+
+ initTimerAudio();
+ stopPersistentAlarm();
+
+ const x=saveTimerInputs();
+
+ seconds=x.total;
+ totalTimer=x.total;
+ running=true;
+
+ clearInterval(timerId);
+ timerId=setInterval(()=>{
+   if(!running)return;
+   seconds=Math.max(0,seconds-1);
+   updateTimer();
+
+   if(seconds<=0){
+     clearInterval(timerId);
+     timerId=null;
+     running=false;
+     updateTimer();
+     startPersistentAlarm();
+   }
+ },1000);
+
+ updateTimer();
+
+ const b=document.getElementById("timerToggle");
+ if(b)b.textContent="Start";
+}
+
+/* Reset reads the current fields, not a hardcoded 1:30. */
+function resetTimer(){
+ stopPersistentAlarm();
+ clearInterval(timerId);
+ timerId=null;
+ running=false;
+
+ const x=saveTimerInputs();
+ seconds=x.total;
+ totalTimer=x.total;
+ updateTimer();
+
+ const b=document.getElementById("timerToggle");
+ if(b)b.textContent="Start";
+}
+
+function updateTimer(){
+ const el=document.getElementById("time");
+ if(el){
+   const s=Math.max(0,Math.ceil(seconds));
+   el.textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+ }
+ const ring=document.getElementById("timerRing");
+ if(ring){
+   const pct=totalTimer?Math.max(0,Math.min(100,(1-seconds/totalTimer)*100)):0;
+   ring.style.setProperty("--progress",pct+"%");
+ }
+}
+
+function testTimerSound(){
+ initTimerAudio();
+ playTimerAlarm();
+}
+
+/* Close is the only way to stop the timer/alarm. */
+function stopTimer(){
+ stopPersistentAlarm();
+ clearInterval(timerId);
+ timerId=null;
+ running=false;
+
+ const overlay=document.getElementById("timerOverlay");
+ if(overlay)overlay.classList.remove("show");
+
+ const label=document.querySelector(".timer-label");
+ if(label)label.textContent="Rest Timer";
+
+ const b=document.getElementById("timerToggle");
+ if(b)b.textContent="Start";
+}
+
+/* Remove old Stop controls if a stale cached DOM somehow contains one. */
+document.addEventListener("DOMContentLoaded",()=>{
+ document.querySelectorAll(".timer-actions button").forEach(b=>{
+   if((b.textContent||"").trim().toLowerCase()==="stop")b.remove();
+ });
+ const b=document.getElementById("timerToggle");
+ if(b)b.textContent="Start";
+});
+
+/* Weekly body-weight tracker */
+function mondayKey(d){
+ const x=new Date(d); x.setHours(12,0,0,0);
+ const day=(x.getDay()+6)%7; x.setDate(x.getDate()-day);
+ return dateKey(x);
+}
+
+function displayWeight(kg){return weightUnit==="lbs"?kg*2.2046226218:kg}
+function formatDisplayWeight(kg){return displayWeight(kg).toFixed(1).replace(/\.0$/,"")}
+
+function renderWeight(){
+ const el=document.getElementById("weight");
+ const sorted=[...bodyWeights].sort((a,b)=>a.week.localeCompare(b.week));
+ const latest=sorted.length?sorted[sorted.length-1]:null;
+ const previous=sorted.length>1?sorted[sorted.length-2]:null;
+ const change=latest&&previous?(latest.weight-previous.weight):null;
+
+ document.getElementById("currentWeightStat").textContent=latest?`${formatDisplayWeight(latest.weight)} ${weightUnit}`:"—";
+ document.getElementById("weightChangeStat").textContent=change===null?"—":`${change>0?"+":""}${formatDisplayWeight(Math.abs(change))} ${weightUnit}`;
+ document.getElementById("weightEntriesStat").textContent=sorted.length;
+
+ const completed=sorted.slice().reverse().map((x,i)=>{
+   const img=x.image
+    ? `<div class="weight-progress-photo"><img src="${x.image.replaceAll('"','&quot;')}" alt="Progress photo"></div>`
+    : `<div class="weight-progress-photo no-photo">No photo</div>`;
+   return `<div class="weight-progress-entry">
+      <div class="weight-progress-label">Week ${sorted.length-i} · ${prettyDate(x.week)}</div>
+      ${img}
+      <div class="weight-progress-bottom">
+        <strong>${formatDisplayWeight(x.weight)} ${weightUnit}</strong>
+        <button class="smallbtn danger" onclick="deleteBodyWeight('${x.week}')">✕</button>
+      </div>
+   </div>`;
+ }).join("");
+
+ el.innerHTML=`
+ <div class="weight-simple-card">
+   <h2>${attr(weightPage.title||"Body Weight")}</h2>
+   <p>${attr(weightPage.subtitle||"Track your weekly progress.")}</p>
+
+   <div class="weight-progress-list">
+     ${completed}
+     <div class="weight-progress-entry next-weight-entry">
+       <div class="weight-progress-label">＋ Next Progress Entry</div>
+       <label class="weight-add-image" for="weeklyWeightImage">
+         <span class="big-plus">+</span>
+         <b>Add Image</b>
+       </label>
+       <input id="weeklyWeightImage" type="file" accept="image/*" hidden onchange="uploadWeeklyWeightImage(this.files[0])">
+
+       <div class="weight-input-row">
+         <div class="number-wrap">
+           <input class="field weight-big-input" id="weightValue" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Add weight">
+           <span class="unit-suffix">${weightUnit}</span>
+         </div>
+         <button class="add-weight-btn" type="button" onclick="saveBodyWeight()">+</button>
+       </div>
+       <input class="field weight-date" id="weightDate" type="date" value="${dateKey(new Date())}">
+       <div class="add-hint">Add your photo + weight, then tap +. A new entry will be ready automatically.</div>
+     </div>
+   </div>
+ </div>`;
+}
+
+function uploadWeeklyWeightImage(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+   const holder=document.querySelector(".next-weight-entry");
+   if(holder){
+     holder.dataset.image=reader.result;
+     const label=holder.querySelector(".weight-add-image");
+     label.innerHTML=`<img class="new-weight-preview" src="${reader.result.replaceAll('"','&quot;')}" alt="New progress photo"><span class="preview-change">Change Image</span>`;
+     label.classList.add("has-image");
+   }
+ };
+ reader.readAsDataURL(file);
+}
+function saveBodyWeight(){
+ let value=Number(document.getElementById("weightValue").value);
+ const d=document.getElementById("weightDate").value||dateKey(new Date());
+ if(!value||value<=0){alert("Please enter your weight.");return}
+ if(weightUnit==="lbs")value=value/2.2046226218;
+
+ const week=mondayKey(new Date(d));
+ const holder=document.querySelector(".next-weight-entry");
+ const image=holder?.dataset?.image||"";
+ const existing=bodyWeights.find(x=>x.week===week);
+
+ if(existing){
+   existing.weight=value;
+   existing.date=d;
+   if(image)existing.image=image;
+ }else{
+   bodyWeights.push({week,date:d,weight:value,image:image});
+ }
+ bodyWeights.sort((a,b)=>a.week.localeCompare(b.week));
+ save();
+ renderWeight();
+}
+
+function clearThisWeekWeight(){
+ const week=mondayKey(new Date());
+ bodyWeights=bodyWeights.filter(x=>x.week!==week);save();renderWeight();
+}
+function deleteBodyWeight(week){bodyWeights=bodyWeights.filter(x=>x.week!==week);save();renderWeight()}
+
+/* Calendar + reminders */
+function renderCalendar(){
+ const el=document.getElementById("calendar"),y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),monthName=calendarCursor.toLocaleDateString([], {month:"long",year:"numeric"});
+ const first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+ let cells="";
+ for(let i=0;i<42;i++){let n=i-start+1,dayDate;if(n<1)dayDate=new Date(y,m-1,prevDays+n);else if(n>days)dayDate=new Date(y,m+1,n-days);else dayDate=new Date(y,m,n);
+ let k=dateKey(dayDate),muted=dayDate.getMonth()!==m,sel=k===selectedDate,today=k===dateKey(new Date()),wk=schedule[k]||"";
+ cells+=`<div class="day ${muted?'muted':''} ${sel?'selected':''} ${today?'today':''}" onclick="selectDate('${k}')"><span class="daynum">${dayDate.getDate()}</span>${wk?`<span class="day-dot"></span><span class="day-name">${attr(wk)}</span>`:""}</div>`;
+ }
+ const assigned=schedule[selectedDate]||"";
+ el.innerHTML=`<div class="calendar-card"><div class="calendar-head"><h2>${monthName}</h2><div class="month-nav"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div></div>
+ <div class="week">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div>${x}</div>`).join("")}</div><div class="calendar-grid">${cells}</div>
+ <div class="schedule-form"><h3>${prettyDate(selectedDate)}</h3><div class="form-grid"><select class="field" id="scheduleWorkout"><option value="">Rest day / no workout</option>${order.map(x=>`<option ${x===assigned?"selected":""} value="${attr(x)}">${attr(x)}</option>`).join("")}</select><input class="field" id="scheduleTime" type="time" value="${reminderTime}"></div>
+ <div class="toggle-row"><span>🔔 Reminder for this workout</span><input id="scheduleReminder" type="checkbox" ${reminderEnabled&&assigned?"checked":""} onchange="setReminderEnabled(this.checked)"></div>
+ <div class="editor-actions"><button class="smallbtn" onclick="saveSchedule()">Save Day</button><button class="smallbtn" onclick="clearSchedule()">Clear Day</button></div>
+ <div class="notice">Choose a workout for any date. When reminders are enabled, Gym Tracker can show a notification at the scheduled time while the app/PWA is active. Browser notification support varies on iPhone.</div>
+ </div></div>`;
+}
+function selectDate(k){selectedDate=k;let d=new Date(k+"T12:00:00");calendarCursor=new Date(d.getFullYear(),d.getMonth(),1);save();renderCalendar()}
+function changeMonth(delta){calendarCursor.setMonth(calendarCursor.getMonth()+delta);renderCalendar()}
+async function requestNotifications(){if(!("Notification" in window)){alert("This browser does not support notifications.");return false}if(Notification.permission==="granted")return true;let p=await Notification.requestPermission();return p==="granted"}
+async function setReminderEnabled(on){if(on){let ok=await requestNotifications();if(!ok){alert("Notification permission was not granted. You can enable it in your browser settings.");document.getElementById("scheduleReminder").checked=false;return}reminderEnabled=true}else reminderEnabled=false;save()}
+function saveSchedule(){
+ const wk=document.getElementById("scheduleWorkout").value,time=document.getElementById("scheduleTime").value||"08:00";
+ reminderTime=time;if(wk)schedule[selectedDate]=wk;else delete schedule[selectedDate];reminderEnabled=document.getElementById("scheduleReminder").checked;save();renderCalendar();scheduleNextReminder();
+}
+function clearSchedule(){delete schedule[selectedDate];save();renderCalendar();scheduleNextReminder()}
+let reminderTimeout=null;
+function nextWorkout(){
+ const now=new Date();let best=null;
+ for(let i=0;i<370;i++){let d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);let k=dateKey(d),wk=schedule[k];if(!wk)continue;let [hh,mm]=(reminderTime||"08:00").split(":").map(Number),t=new Date(d);t.setHours(hh,mm,0,0);if(t>now&&(!best||t<best.time))best={time:t,workout:wk,date:k}}
+ return best;
+}
+function scheduleNextReminder(){
+ clearTimeout(reminderTimeout);if(!reminderEnabled)return;let n=nextWorkout();if(!n)return;
+ reminderTimeout=setTimeout(()=>{if("Notification" in window&&Notification.permission==="granted")new Notification("Gym Tracker",{body:`Next workout: ${n.workout} • ${prettyDate(n.date)}`,icon:"icon-192.png"});scheduleNextReminder()},Math.max(1000,n.time-Date.now()));
+}
+function setDefaultReminder(){reminderTime=document.getElementById("scheduleTime")?.value||reminderTime;save();scheduleNextReminder()}
+
+function setWeightUnit(unit){if(unit!=="kg"&&unit!=="lbs")return;weightUnit=unit;save();renderWorkout();renderHistory();renderWeight()}
+
+/* Editor */
+function saveWorkouts(){localStorage.setItem("gt_workouts",JSON.stringify(workouts));localStorage.setItem("gt_order",JSON.stringify(order))}
+function renderEditor(){
+ let html="";order.forEach((day,di)=>{
+ html+=`<div class="editor-day"><div class="editor-title"><input class="field" value="${attr(day)}" onchange="renameDay(${di},this.value)"><button class="smallbtn danger" onclick="deleteDay(${di})">🗑</button></div>`;
+ workouts[day].forEach((e,i)=>{html+=`<div class="editor-ex"><input class="field" value="${attr(e[0])}" onchange="editExercise(${di},${i},0,this.value)" placeholder="Exercise"><input class="field" type="number" min="1" step="1" inputmode="numeric" value="${e[1]}" onchange="editExercise(${di},${i},1,this.value)" placeholder="Sets"><input class="field" value="${attr(e[2])}" onchange="editExercise(${di},${i},2,this.value)" placeholder="Reps"><button class="smallbtn danger" onclick="deleteExercise(${di},${i})">✕</button></div>${editorImageHtml(e[0])}`});
+ html+=`<div class="editor-actions"><button class="smallbtn" onclick="addExercise(${di})">＋ Exercise</button><button class="smallbtn" onclick="moveDay(${di},-1)">↑</button><button class="smallbtn" onclick="moveDay(${di},1)">↓</button></div></div>`});
+ html+=`<button class="finish" onclick="addDay()">＋ Add Workout Day</button><button class="smallbtn" style="width:100%;margin-top:8px" onclick="resetWorkouts()">↩ Reset to Original Routine</button>`;
+ document.getElementById("editor").innerHTML=html;
+}
+function renameDay(di,n){n=n.trim();if(!n||order.includes(n)){renderEditor();return}let old=order[di],data=workouts[old];delete workouts[old];workouts[n]=data;order[di]=n;if(current===old)current=n;saveWorkouts();save();renderTabs();renderEditor();renderWorkout()}
+function deleteDay(di){if(order.length<=1){alert("Keep at least one workout day.");return}let day=order[di];if(!confirm(`Delete ${day}?`))return;delete workouts[day];order.splice(di,1);if(current===day)current=order[0];saveWorkouts();save();renderTabs();renderEditor();renderWorkout()}
+function addDay(){let n=1,name;do{name="Workout "+n;n++}while(order.includes(name));workouts[name]=[];order.push(name);current=name;saveWorkouts();save();renderTabs();renderEditor();renderWorkout()}
+function addExercise(di){workouts[order[di]].push(["New Exercise",3,"8–12"]);saveWorkouts();renderEditor();renderWorkout()}
+function editExercise(di,i,field,value){let day=order[di],oldName=workouts[day][i][0];workouts[day][i][field]=field===1?Math.max(1,Number(value)||1):value;if(field===0&&oldName!==value&&exerciseImages[oldName]){exerciseImages[value]=exerciseImages[oldName];delete exerciseImages[oldName];saveImages()}saveWorkouts();renderWorkout()}
+function deleteExercise(di,i){let day=order[di],name=workouts[day][i][0];delete exerciseImages[name];workouts[day].splice(i,1);saveImages();saveWorkouts();renderEditor();renderWorkout()}
+function moveDay(di,dir){let ni=di+dir;if(ni<0||ni>=order.length)return;[order[di],order[ni]]=[order[ni],order[di]];saveWorkouts();renderEditor();renderTabs()}
+function resetWorkouts(){if(!confirm("Reset workout edits to the original routine? Your history, photos, and calendar stay."))return;workouts=JSON.parse(JSON.stringify(defaultWorkouts));order=Object.keys(workouts);current=order[0];saveWorkouts();save();renderTabs();renderEditor();renderWorkout()}
+
+/* PWA install */
+let deferredPrompt=null;
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return}alert("On iPhone: open in Safari → Share → Add to Home Screen. On Android: open in Chrome → Install app / Add to Home screen.")}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBanner").style.display="block"});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+renderTabs();renderWorkout();scheduleNextReminder();if(window.innerWidth<900)closeMenu();else openMenu();
+document.addEventListener("keydown",e=>{if(e.key==="Escape")stopTimer()});
+</script>
+
+
+<style id="timer-v18-ui">
+/* There is intentionally no visible Stop button. Reset/Close can stop the timer. */
+.timer-actions button[id*="stop" i],
+.timer-actions button[data-action*="stop" i],
+.timer-actions button[onclick*="stopTimerOnly" i] { display:none !important; }
+</style>
+
+</body>
+</html>

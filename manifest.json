@@ -1,0 +1,23 @@
+{
+  "name": "Gym Tracker",
+  "short_name": "Gym Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080a0f",
+  "theme_color": "#8b5cf6",
+  "description": "Personal workout tracker with timer, exercise photos, calendar and reminders",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
